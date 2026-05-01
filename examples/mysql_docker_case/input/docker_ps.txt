@@ -1,0 +1,2 @@
+CONTAINER ID   IMAGE      COMMAND                  STATUS          PORTS                      NAMES
+71b3f1ab1f30   mysql:8.0  "docker-entrypoint.s…"   Up 2 hours      127.0.0.1:33060->3306/tcp mysql-dev

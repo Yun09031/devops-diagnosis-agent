@@ -1,0 +1,3 @@
+public (active)
+  services: ssh dhcpv6-client
+  ports: 3306/tcp

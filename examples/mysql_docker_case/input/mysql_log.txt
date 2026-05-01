@@ -1,0 +1,1 @@
+2026-05-01T10:21:01.233774Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld: ready for connections.

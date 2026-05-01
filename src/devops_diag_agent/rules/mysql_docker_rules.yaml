@@ -1,0 +1,63 @@
+rules:
+  - id: MYSQL_DOCKER_PORT_NOT_MAPPED
+    title: Docker container is running but 3306 is not mapped
+    conditions:
+      ip_reachable: true
+      tcp_reachable: false
+      docker_mysql_running: true
+      mysql_port_listening: true
+      docker_port_mapped: false
+    root_cause: MySQL container did not publish port 3306 to host.
+    confidence: 0.95
+    remediation:
+      - Recreate container with port mapping: docker run -p 3306:3306 ...
+      - Verify mapping via docker ps and test with Test-NetConnection.
+    risks:
+      - Exposing 3306 publicly can increase attack surface. Restrict source IP.
+
+  - id: MYSQL_FIREWALL_BLOCK
+    title: Host firewall blocks 3306
+    conditions:
+      ip_reachable: true
+      tcp_reachable: false
+      docker_mysql_running: true
+      docker_port_mapped: true
+      firewall_port_open: false
+    root_cause: Firewall policy does not allow inbound TCP/3306.
+    confidence: 0.91
+    remediation:
+      - Open firewall port 3306 and reload firewall rules.
+      - Re-check connectivity from client side.
+    risks:
+      - Opening firewall port should be combined with least-privilege source filters.
+
+  - id: MYSQL_NAT_OR_FORWARDING
+    title: NAT or kernel forwarding issue in bridged setup
+    conditions:
+      ip_reachable: true
+      tcp_reachable: false
+      docker_mysql_running: true
+      docker_port_mapped: true
+      firewall_port_open: true
+      nat_rule_present: false
+    root_cause: Missing NAT rule for container traffic path.
+    confidence: 0.86
+    remediation:
+      - Check Docker bridge and iptables/nftables NAT chains.
+      - Ensure MASQUERADE/DNAT rules for port 3306 are present.
+
+  - id: MYSQL_AUTH_OR_GRANT
+    title: Network path is healthy but MySQL auth fails
+    conditions:
+      ip_reachable: true
+      tcp_reachable: true
+      docker_mysql_running: true
+      mysql_auth_error: true
+    root_cause: MySQL account grants/auth plugin mismatch for remote client.
+    confidence: 0.93
+    remediation:
+      - Grant user access from expected host and flush privileges.
+      - Verify auth plugin compatibility and client credentials.
+      - Example: GRANT ALL PRIVILEGES ON db.* TO 'app'@'%' IDENTIFIED BY '***';
+    risks:
+      - Avoid using '%' in production without source restrictions.
